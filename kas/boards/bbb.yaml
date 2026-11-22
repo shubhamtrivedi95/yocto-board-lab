@@ -7,3 +7,7 @@ machine: "beaglebone-yocto"
 distro: "poky"
 target:
   - "core-image-full-cmdline"
+
+local_conf_header:
+  multiconfig: |
+    BBMULTICONFIG = "ci-qemu"
