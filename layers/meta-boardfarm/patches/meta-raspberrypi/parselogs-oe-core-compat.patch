@@ -1,0 +1,25 @@
+From: Yocto Board Lab <yocto-board-lab@localhost>
+Subject: [PATCH] oeqa: adapt Raspberry Pi parselogs to current OE-Core
+
+OE-Core now loads common and machine-specific ignores from files instead of
+exporting common_errors and ignore_errors. There are no Raspberry Pi-specific
+ignores in this module, so inherit the shared parser without modifying them.
+
+Upstream-Status: Pending
+
+--- a/lib/oeqa/runtime/cases/parselogs_rpi.py
++++ b/lib/oeqa/runtime/cases/parselogs_rpi.py
+@@ -1,12 +1,5 @@
+-from oeqa.runtime.cases.parselogs import *
++from oeqa.runtime.cases.parselogs import ParseLogsTest
+ 
+-rpi_errors = [
+-]
+-
+-ignore_errors['raspberrypi4'] = rpi_errors + common_errors
+-ignore_errors['raspberrypi4-64'] = rpi_errors + common_errors
+-ignore_errors['raspberrypi3'] = rpi_errors + common_errors
+-ignore_errors['raspberrypi3-64'] = rpi_errors + common_errors
+ 
+ class ParseLogsTestRpi(ParseLogsTest):
+     pass
