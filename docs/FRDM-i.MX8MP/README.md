@@ -15,13 +15,13 @@
 - Boot media: SD card or onboard storage
 
 ## 3. Yocto / Build Setup
-- Machine name: imx8mpfrdm
+- Machine name: imx8mp-lpddr4-frdm
 - Layers used: meta-freescale, meta-openembedded, and the shared Yocto layers from common.yaml
 - Build command: ./run-kas.sh -- shell kas/boards/frdm-imx8mp.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
-- Notes / custom configuration: Uses the Poky distro and the shared local configuration from the board YAML. The machine configuration is based on the NXP FRDM reference files for imx8mpfrdm.conf and imx8mp-lpddr4-frdm.conf, adapted for compatibility with Yocto Wrynose.
+- Notes / custom configuration: Uses the Poky distro and the shared local configuration from the board YAML. The in-repository `imx8mpfrdm.conf` machine configuration sets `MACHINEOVERRIDES` for `imx8mp-lpddr4-frdm` and is adapted from the NXP FRDM reference configuration for Yocto Wrynose.
 
 ## 4. Flashing and Booting
-- Image type: core-image-full-cmdline for the imx8mpfrdm machine
+- Image type: core-image-full-cmdline for the imx8mp-lpddr4-frdm machine
 - Flashing method: Write the generated image to an SD card or internal storage using the board’s supported flashing path
 - Boot instructions: Insert boot media, power on the board, and use the serial console if necessary for troubleshooting
 - Common issues: Boot device selection and flashing errors on the target storage medium
@@ -47,13 +47,13 @@ This section explains how to flash the built FRDM i.MX8M Plus image to a microSD
 After a successful build the artifacts are under:
 
 ```bash
-build/boardfarm/images/imx8mpfrdm/
+build/boardfarm/images/imx8mp-lpddr4-frdm/
 ```
 
 Key files:
 
-- `core-image-full-cmdline-imx8mpfrdm.rootfs.wic.zst`
-- `core-image-full-cmdline-imx8mpfrdm.rootfs.wic.bmap`
+- `core-image-full-cmdline-imx8mp-lpddr4-frdm.rootfs.wic.zst`
+- `core-image-full-cmdline-imx8mp-lpddr4-frdm.rootfs.wic.bmap`
 
 Prefer using `bmaptool` with the `.bmap` file when available — it writes only used blocks and is faster.
 
@@ -73,8 +73,8 @@ Note the new block device (for example `/dev/sdX`). Double-check the device path
 From the workspace root:
 
 ```bash
-pushd build/boardfarm/images/imx8mpfrdm
-sudo bmaptool copy --bmap core-image-full-cmdline-imx8mpfrdm.rootfs.wic.bmap core-image-full-cmdline-imx8mpfrdm.rootfs.wic.zst /dev/sdX
+pushd build/boardfarm/images/imx8mp-lpddr4-frdm
+sudo bmaptool copy --bmap core-image-full-cmdline-imx8mp-lpddr4-frdm.rootfs.wic.bmap core-image-full-cmdline-imx8mp-lpddr4-frdm.rootfs.wic.zst /dev/sdX
 sudo sync
 popd
 ```
@@ -85,8 +85,8 @@ popd
 Fallback (if `bmaptool` is not available):
 
 ```bash
-pushd build/boardfarm/images/imx8mpfrdm
-zstd -dc core-image-full-cmdline-imx8mpfrdm.rootfs.wic.zst | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+pushd build/boardfarm/images/imx8mp-lpddr4-frdm
+zstd -dc core-image-full-cmdline-imx8mp-lpddr4-frdm.rootfs.wic.zst | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 sudo sync
 popd
 ```
@@ -115,8 +115,8 @@ If the board is booted from an SD card and you want to update the onboard eMMC, 
 3. Copy the image to the target board from the host:
 
     ```bash
-    pushd build/boardfarm/images/imx8mpfrdm
-    scp core-image-full-cmdline-imx8mpfrdm.rootfs.wic.zst root@<board-ip>:
+    pushd build/boardfarm/images/imx8mp-lpddr4-frdm
+    scp core-image-full-cmdline-imx8mp-lpddr4-frdm.rootfs.wic.zst root@<board-ip>:
     popd
     ```
 
@@ -130,7 +130,7 @@ If the board is booted from an SD card and you want to update the onboard eMMC, 
 
     ```bash
     cd ~
-    zstd -dc core-image-full-cmdline-imx8mpfrdm.rootfs.wic.zst | sudo dd of=/dev/mmcblk1 bs=4M conv=fsync status=progress
+    zstd -dc core-image-full-cmdline-imx8mp-lpddr4-frdm.rootfs.wic.zst | sudo dd of=/dev/mmcblk1 bs=4M conv=fsync status=progress
     sudo sync
     ```
 
