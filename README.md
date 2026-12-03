@@ -48,6 +48,8 @@ This repository provides Yocto build support, board metadata, and example comman
 
 It also includes work-in-progress support for additional boards and planned BSP integrations.
 
+To reduce build times, builds can reuse a pre-populated `downloads` directory and `sstate-cache` instead of fetching sources and recompiling unchanged components. See [Backup and restore of downloads and sstate-cache](#11-backup-and-restore-of-downloads-and-sstate-cache).
+
 ## 2. Supported Boards
 
 - BeagleBone Black
@@ -64,6 +66,8 @@ It also includes work-in-progress support for additional boards and planned BSP 
 - MilkV Duo S
 
 ## 4. Prerequisites
+
+The instructions assume a Linux host and are optimized for Ubuntu 26.04.
 
 Install the required packages on Ubuntu/Debian:
 
@@ -204,7 +208,7 @@ Run the board's configured build target with `kas`:
 MIRROR_DATA_PATH="$HOME/yocto/yocto_data" .venv/bin/kas build kas/boards/bbb.yaml
 ```
 
-`MIRROR_DATA_PATH` is optional; when omitted, the project defaults to `$HOME/yocto_data`. The default `BUILD_TYPE` is `normal`, which reuses caches from this path when they exist.
+`MIRROR_DATA_PATH` is optional; when omitted, the project defaults to `$HOME/yocto_data`. The default `BUILD_TYPE` is `normal`, which reuses caches from this path when they exist. To populate or refresh the cache instead, prefix the command with `BUILD_TYPE=master`.
 
 ### 6.2 Option 2: `kas-container` with `run-kas.sh`
 
@@ -300,6 +304,8 @@ bitbake core-image-full-cmdline
 # Build an SDK for the configured image
 bitbake -c populate_sdk core-image-full-cmdline
 ```
+
+Append `-f` to force a specific task to run instead of reusing cached results.
 
 The board's SDK output directory is configured in [kas/common/common.yaml](kas/common/common.yaml) as `build/boardfarm/sdk/<machine>/`.
 
@@ -402,6 +408,8 @@ With `run-kas.sh`, the host directory given by `--shared-dir` is mounted at `/bu
    ```
 
 ### 11.2 Restore
+
+> Note: Hosting for a shared `yocto_data.zip` archive is still pending. Until then, create the archive yourself as described in [Backup](#111-backup).
 
 1. Copy `yocto_data.zip` to the target Linux host, then extract it under `$HOME/yocto`:
 
