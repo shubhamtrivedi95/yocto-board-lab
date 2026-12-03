@@ -22,9 +22,10 @@ A Yocto project repository for building Embedded Linux images across multiple de
   - [6.6 Raspberry Pi 5](#66-raspberry-pi-5)
   - [6.7 Radxa Zero 3W](#67-radxa-zero-3w)
   - [6.8 FRDM-iMX8M Plus](#68-frdm-imx8m-plus)
-  - [6.9 Arm QEMU (qemuarm)](#69-arm-qemu-qemuarm)
-  - [6.10 Arm64 QEMU (qemuarm64)](#610-arm64-qemu-qemuarm64)
-  - [6.11 Common BitBake commands](#611-common-bitbake-commands)
+  - [6.9 FRDM-i.MX95 Pro](#69-frdm-imx95-pro)
+  - [6.10 Arm QEMU (qemuarm)](#610-arm-qemu-qemuarm)
+  - [6.11 Arm64 QEMU (qemuarm64)](#611-arm64-qemu-qemuarm64)
+  - [6.12 Common BitBake commands](#612-common-bitbake-commands)
 - [7. Running QEMU](#7-running-qemu)
 - [8. Status Matrix](#8-status-matrix)
 - [9. Notes](#9-notes)
@@ -53,6 +54,7 @@ It also includes work-in-progress support for additional boards and planned BSP 
 - BeagleY-AI
 - Raspberry Pi 5
 - FRDM-iMX8MP
+- FRDM-i.MX95 Pro
 - Radxa Zero 3W
 
 ## 3. Upcoming Boards
@@ -132,6 +134,7 @@ Board-specific documentation for supported and in-progress targets is available 
 - [Beaglebone-black](docs/Beaglebone-black/README.md)
 - [BeagleY-AI](docs/BeagleY-AI/README.md)
 - [FRDM-i.MX8MP](docs/FRDM-i.MX8MP/README.md)
+- [FRDM-i.MX95 Pro](docs/FRDM-i.MX95-Pro/README.md)
 - [Jetson-Orin-Nano](docs/Jetson-Orin-Nano/README.md)
 - [MilkV-Duo-S](docs/MilkV-Duo-S/README.md)
 - [Qemu-arm](docs/Qemu-arm/README.md)
@@ -249,6 +252,10 @@ The board-specific examples below use `run-kas.sh` (Option 2). For Option 1, rep
 ./run-kas.sh -- shell kas/boards/rpi5.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
 ```
 
+The Raspberry Pi configuration applies a compatibility patch for OE-Core's
+runtime log parser. Kas skips patching a dirty `meta-raspberrypi` checkout, so
+ensure the patch is present if you maintain local changes in that layer.
+
 ### 6.7 Radxa Zero 3W
 
 ```bash
@@ -261,19 +268,25 @@ The board-specific examples below use `run-kas.sh` (Option 2). For Option 1, rep
 ./run-kas.sh -- shell kas/boards/frdm-imx8mp.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
 ```
 
-### 6.9 Arm QEMU (qemuarm)
+### 6.9 FRDM-i.MX95 Pro
+
+```bash
+./run-kas.sh -- shell kas/boards/frdm-imx95-pro.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
+```
+
+### 6.10 Arm QEMU (qemuarm)
 
 ```bash
 ./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
 ```
 
-### 6.10 Arm64 QEMU (qemuarm64)
+### 6.11 Arm64 QEMU (qemuarm64)
 
 ```bash
 ./run-kas.sh -- shell kas/boards/qemuarm64.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
 ```
 
-### 6.11 Common BitBake commands
+### 6.12 Common BitBake commands
 
 Run these commands inside the `kas` shell to build or clean individual recipes, build a complete image, or create an SDK:
 
@@ -319,12 +332,13 @@ In the `runqemu` command:
 | ⬜     | qemuarm64                      | core-image-full-cmdline   | Successfully boots in QEMU when built with `kas`; currently fails to boot when built with `run-kas.sh`.  |
 | ✅     | Raspberry Pi 5                 | core-image-full-cmdline   | Successfully booted                       |
 | ✅     | FRDM-iMX8MP                    | core-image-full-cmdline   | Successfully booted, AI Validation pending|
+| ✅     | FRDM-i.MX95 Pro                | core-image-full-cmdline   | Successfully booted, AI Validation pending|
 | ✅     | BeagleBone Black               | core-image-full-cmdline   | Successfully booted                       |
 | ✅     | BeagleY-AI Rev-A               | arago-base-image          | Successfully booted, AI validation pending|
-| ✅     | Radxa Zero 3W                  | core-image-full-cmdline   | Successfully booted                 |
+| ✅     | Radxa Zero 3W                  | core-image-full-cmdline   | Successfully booted                       |
 | ⬜     | Radxa Rock 5T                  | core-image-full-cmdline   | RK3588 support evaluation                 |
 | ⬜     | MilkV Duo S                    | core-image-full-cmdline   | Vendor BSP review required                |
-| ⬜     | NVIDIA Jetson Orin Nano DevKit | demo-image-base   | Image build complete successfully, boot up is pending    |
+| ⬜     | NVIDIA Jetson Orin Nano DevKit | demo-image-base           | Image build complete successfully, boot up is pending    |
 
 ## 9. Notes
 
