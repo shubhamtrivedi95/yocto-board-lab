@@ -88,3 +88,6 @@ local_conf_header:
     TERMCMDRUN = "${XTERM_TERMCMDRUN}"
     ARAGO_EXTRA:remove:pn-packagegroup-arago-base = "dropbear"
     PREFERRED_PROVIDER_virtual/bootloader = "u-boot-ti-staging"
+
+  multiconfig: |
+    BBMULTICONFIG = "ci-qemu64"
