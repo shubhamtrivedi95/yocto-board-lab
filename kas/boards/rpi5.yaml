@@ -14,3 +14,11 @@ repos:
     branch: "wrynose"
     commit: "f62c67921474370829d24a4fa01ef88543f3906b"
     path: "layers/meta-raspberrypi"
+    patches:
+      parselogs-oe-core-compat:
+        repo: meta-boardfarm
+        path: patches/meta-raspberrypi/parselogs-oe-core-compat.patch
+
+local_conf_header:
+  multiconfig: |
+    BBMULTICONFIG = "ci-qemu64"
