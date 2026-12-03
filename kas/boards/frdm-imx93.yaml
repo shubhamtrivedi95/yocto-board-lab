@@ -36,4 +36,6 @@ repos:
 
 local_conf_header: 
   imx93_customization: |
+  multiconfig: |
+    BBMULTICONFIG = "ci-qemu64"
 
