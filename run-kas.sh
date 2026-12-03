@@ -33,14 +33,15 @@ Options:
     --ssh-known-host <host>
         Trust the SSH host key of <host> (e.g. github.com or
         git.example.com:2222) so git does not stop at the "unknown host
-        identity" prompt. The key is fetched with ssh-keyscan and its
-        fingerprint is printed so it can be verified. May be repeated.
+        identity" prompt. The key is fetched with ssh-keyscan; verify its
+        fingerprint against a trusted source before confirming. May be repeated.
         Requires --ssh-key.
 
     --ssh-accept-new-hosts
         Let ssh automatically trust host keys of hosts seen for the first
-        time (StrictHostKeyChecking=accept-new). Changed keys are still
-        rejected. Less strict than --ssh-known-host. Requires --ssh-key.
+        time (StrictHostKeyChecking=accept-new). Learned keys are persisted in
+        \${XDG_CONFIG_HOME:-\$HOME/.config}/yocto-board-lab/hostkeys and
+        changed keys are rejected. Requires --ssh-key.
 
     --ssh-key <private-key-file>
         Add the private SSH key to an ssh-agent and forward the agent to the
@@ -52,7 +53,9 @@ Options:
     --dockerfile <file>
         Build a Docker image from this Dockerfile (context: its directory
         unless --docker-context is given) and run kas-container with that
-        image instead of the default kas image. The image must provide kas.
+        image instead of the default kas image. The image must implement the
+        kas-container 5.4 image contract; extending ghcr.io/siemens/kas/kas:5.4
+        is recommended.
 
     --docker-context <directory>
         Build context for --dockerfile. Defaults to the Dockerfile's directory.
@@ -124,6 +127,7 @@ SSH_KNOWN_HOSTS=()
 SSH_KNOWN_HOSTS_FILE=""
 SSH_ACCEPT_NEW=false
 SSH_CONFIG_DIR=""
+SSH_HOSTKEY_DIR=""
 
 cleanup()
 {
@@ -444,6 +448,9 @@ if [[ -n "$SSH_KNOWN_HOSTS_FILE" || ${#SSH_KNOWN_HOSTS[@]} -gt 0 || "$SSH_ACCEPT
         touch "${SSH_CONFIG_DIR}/known_hosts"
     fi
 
+    SCANNED_HOST_KEYS="${SSH_CONFIG_DIR}/scanned_known_hosts"
+    : > "$SCANNED_HOST_KEYS"
+
     for entry in "${SSH_KNOWN_HOSTS[@]+"${SSH_KNOWN_HOSTS[@]}"}"; do
         host="${entry%%:*}"
         port=""
@@ -455,19 +462,61 @@ if [[ -n "$SSH_KNOWN_HOSTS_FILE" || ${#SSH_KNOWN_HOSTS[@]} -gt 0 || "$SSH_ACCEPT
         fi
 
         echo "Fetching SSH host key for ${entry}"
-        scanned="$(ssh-keyscan ${port:+-p "$port"} -T 10 "$host" 2>/dev/null || true)"
+        if [[ -n "$port" ]]; then
+            scanned="$(ssh-keyscan -p "$port" -T 10 "$host" 2>/dev/null || true)"
+        else
+            scanned="$(ssh-keyscan -T 10 "$host" 2>/dev/null || true)"
+        fi
 
         if [[ -z "$scanned" ]]; then
             echo "ERROR: could not fetch the SSH host key for ${entry}." >&2
             exit 1
         fi
 
-        printf '%s\n' "$scanned" >> "${SSH_CONFIG_DIR}/known_hosts"
+        if ! command -v ssh-keygen >/dev/null 2>&1; then
+            echo "ERROR: ssh-keygen is not installed." >&2
+            exit 1
+        fi
+
         printf '%s\n' "$scanned" | ssh-keygen -lf - | sed 's/^/  /'
+        printf '%s\n' "$scanned" >> "$SCANNED_HOST_KEYS"
     done
 
+    if [[ -s "$SCANNED_HOST_KEYS" ]]; then
+        if [[ ! -t 0 ]]; then
+            echo "ERROR: scanned SSH host keys require interactive fingerprint verification." >&2
+            echo "       Verify the fingerprints against a trusted source, then rerun interactively." >&2
+            exit 1
+        fi
+
+        if ! read -r -p "Have you verified these fingerprints and do you trust them? [y/N] " answer; then
+            echo "ERROR: could not obtain SSH host-key verification." >&2
+            exit 1
+        fi
+
+        case "${answer,,}" in
+            y|yes)
+                cat "$SCANNED_HOST_KEYS" >> "${SSH_CONFIG_DIR}/known_hosts"
+                ;;
+            *)
+                echo "ERROR: SSH host keys were not trusted." >&2
+                exit 1
+                ;;
+        esac
+    fi
+
     if [[ "$SSH_ACCEPT_NEW" == true ]]; then
-        printf 'Host *\n    StrictHostKeyChecking accept-new\n' > "${SSH_CONFIG_DIR}/config"
+        SSH_HOSTKEY_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/yocto-board-lab/hostkeys"
+        mkdir -p "$SSH_HOSTKEY_DIR"
+        SSH_HOSTKEY_DIR="$(realpath -m "$SSH_HOSTKEY_DIR")"
+        chmod 700 "$(dirname "$SSH_HOSTKEY_DIR")" "$SSH_HOSTKEY_DIR"
+        touch "${SSH_HOSTKEY_DIR}/known_hosts"
+        chmod 600 "${SSH_HOSTKEY_DIR}/known_hosts"
+
+        RUNTIME_ARGS+=" -v ${SSH_HOSTKEY_DIR}:/var/kas/yocto-board-lab-hostkeys"
+
+        printf 'Host *\n    StrictHostKeyChecking accept-new\n    UserKnownHostsFile /var/kas/yocto-board-lab-hostkeys/known_hosts ~/.ssh/known_hosts\n' \
+            > "${SSH_CONFIG_DIR}/config"
     fi
 
     KAS_GLOBAL_ARGS+=(--ssh-dir "$SSH_CONFIG_DIR")
