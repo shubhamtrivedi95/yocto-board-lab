@@ -22,8 +22,8 @@ repos:
       meta-yocto-bsp:
   oe-core:
     url: "https://git.openembedded.org/openembedded-core"
-    tag: "yocto-6.0"
-    commit: "9080220d364470cd6d517aadcad7e5e1c818c56e"
+    tag: "yocto-6.0.4"
+    commit: "eb8a3f9f67480dbdb691cf83e3c8b7c061414970"
     path: "layers/openembedded-core"
     layers:
       meta:
