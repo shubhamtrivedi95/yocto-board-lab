@@ -115,13 +115,13 @@ With `run-kas.sh`, use `--ssh-key` instead. The script adds the key to your runn
 
 SSH-agent forwarding is only needed for private SSH repositories; public sources do not require it.
 
-If a build fails because git cannot verify the server's identity (the "authenticity of host can't be established" prompt cannot be answered inside the container), pre-trust the host with `--ssh-known-host`. The script fetches the host key with `ssh-keyscan`, prints its fingerprint (compare it with your Git provider's published fingerprints), and makes it available to the container. The option can be repeated and accepts `host:port`:
+If a build fails because git cannot verify the server's identity (the "authenticity of host can't be established" prompt cannot be answered inside the container), pre-trust the host with `--ssh-known-host`. The script fetches the host key with `ssh-keyscan`, prints its fingerprint, and requires interactive confirmation. Verify each fingerprint against a trusted source (such as your Git provider's published fingerprints) before confirming. The option can be repeated and accepts `host:port`:
 
 ```bash
 ./run-kas.sh --ssh-key ~/.ssh/id_ed25519 --ssh-known-host github.com --ssh-known-host git.example.com:2222 -- shell kas/boards/bbb.yaml
 ```
 
-Alternatively, `--ssh-accept-new-hosts` automatically trusts hosts seen for the first time (changed keys are still rejected). It is convenient but less strict. Both options require `--ssh-key`.
+Alternatively, `--ssh-accept-new-hosts` automatically trusts hosts seen for the first time. Learned host keys are persisted in `${XDG_CONFIG_HOME:-$HOME/.config}/yocto-board-lab/hostkeys/known_hosts`, so changed keys are rejected on later runs. This is convenient but less strict than verifying fingerprints yourself. Both options require `--ssh-key`.
 
 If you already have trusted server keys in a `known_hosts` file, pass it with `--ssh-known-hosts-file` instead of fetching the entries again:
 
@@ -129,7 +129,7 @@ If you already have trusted server keys in a `known_hosts` file, pass it with `-
 ./run-kas.sh --ssh-key ~/.ssh/id_ed25519 --ssh-known-hosts-file ~/.ssh/known_hosts -- shell kas/boards/bbb.yaml
 ```
 
-The script copies the file into a temporary SSH directory mounted read-only into the container. You can combine this option with `--ssh-known-host` to add hosts or `--ssh-accept-new-hosts` to trust first-seen hosts.
+The script copies the file into a temporary SSH directory for the container. You can combine this option with `--ssh-known-host` to add separately verified hosts or `--ssh-accept-new-hosts` to persist first-seen hosts without changing your source file.
 
 ## 5. Board Documentation
 
@@ -228,13 +228,13 @@ See [Using `run-kas.sh` with shared downloads and sstate-cache](#using-run-kassh
 
 ### 6.3 Option 3: Custom Docker image
 
-Use the repository's [board_farm.DockerFile](board_farm.DockerFile) to build a custom Ubuntu 24.04 image with the kas dependencies and `kas` installed. The image uses `/builder` as the builder user's home so the wrapper's shared-cache mount is available at the default cache path.
+Use the repository's [board_farm.DockerFile](board_farm.DockerFile) to build a custom image based on the official kas 5.4 image. This preserves the entrypoint, UID/GID mapping, and SSH setup expected by `kas-container`, while retaining `/builder` as the builder user's home for the shared-cache mount.
 
 ```bash
 ./run-kas.sh --dockerfile board_farm.DockerFile --shared-dir "$HOME/yocto/yocto_data" -- shell kas/boards/bbb.yaml -c "bitbake core-image-full-cmdline"
 ```
 
-`run-kas.sh` builds the image from the given Dockerfile (tagged `yocto-board-lab-custom` by default; change with `--image-name`, and set the build context with `--docker-context`) and runs `kas-container` with it. Any Dockerfile that provides `kas` can be passed this way. The same command works without `--shared-dir` if you do not need a shared cache.
+`run-kas.sh` builds the image from the given Dockerfile (tagged `yocto-board-lab-custom` by default; change with `--image-name`, and set the build context with `--docker-context`) and runs `kas-container` with it. Custom images must implement the kas-container 5.4 image contract; extending the official kas 5.4 image is recommended. The same command works without `--shared-dir` if you do not need a shared cache.
 
 The board-specific examples below use `run-kas.sh` (Option 2). For Option 1, replace the wrapper call with `.venv/bin/kas build <kas-file-path>`.
 
@@ -366,7 +366,7 @@ The wrapper script will create a Python virtual environment in `.venv` and insta
 If you already have the host cache in `$HOME/yocto/yocto_data`, run:
 
 ```bash
-./run-kas.sh --shared-dir "$HOME/yocto/yocto_data" -- shell kas/boards/bbb.yaml
+./run-kas.sh --shared-dir "$HOME/yocto/yocto_data" -- build kas/boards/bbb.yaml
 ```
 
 This mounts the existing host cache into the container so the build can reuse it.
@@ -376,7 +376,7 @@ This mounts the existing host cache into the container so the build can reuse it
 If you want the build to populate or update the shared host cache, run:
 
 ```bash
-./run-kas.sh --build-type master --shared-dir "$HOME/yocto/yocto_data" -- shell kas/boards/bbb.yaml
+./run-kas.sh --build-type master --shared-dir "$HOME/yocto/yocto_data" -- build kas/boards/bbb.yaml
 ```
 
 `--build-type master` makes the wrapper enforce the shared directory requirement and enables the build environment to persist downloads and `sstate-cache` to the host path.
@@ -397,7 +397,7 @@ With `run-kas.sh`, the host directory given by `--shared-dir` is mounted at `/bu
 1. Populate or refresh the cache with a `master` build:
 
    ```bash
-   ./run-kas.sh --build-type master --shared-dir "$HOME/yocto/yocto_data" -- shell kas/boards/bbb.yaml
+   ./run-kas.sh --build-type master --shared-dir "$HOME/yocto/yocto_data" -- build kas/boards/bbb.yaml
    ```
 
 2. Archive the directory:
@@ -429,14 +429,14 @@ With `run-kas.sh`, the host directory given by `--shared-dir` is mounted at `/bu
    With `run-kas.sh`:
 
    ```bash
-   ./run-kas.sh --shared-dir "$HOME/yocto/yocto_data" -- shell kas/boards/bbb.yaml
+   ./run-kas.sh --shared-dir "$HOME/yocto/yocto_data" -- build kas/boards/bbb.yaml
    ```
 
    With a local `kas` install:
 
    ```bash
    export MIRROR_DATA_PATH=$HOME/yocto/yocto_data
-   kas shell kas/boards/bbb.yaml -c "bitbake core-image-full-cmdline"
+   kas build kas/boards/bbb.yaml
    ```
 
 ## 12. Inspect a generated root filesystem image
