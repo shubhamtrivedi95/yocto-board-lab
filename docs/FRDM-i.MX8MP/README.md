@@ -18,7 +18,7 @@
 - Machine name: imx8mp-lpddr4-frdm
 - Layers used: meta-freescale, meta-openembedded, and the shared Yocto layers from common.yaml
 - Build command: ./run-kas.sh -- shell kas/boards/frdm-imx8mp.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
-- Notes / custom configuration: Uses the Poky distro and the shared local configuration from the board YAML. The in-repository `imx8mpfrdm.conf` machine configuration sets `MACHINEOVERRIDES` for `imx8mp-lpddr4-frdm` and is adapted from the NXP FRDM reference configuration for Yocto Wrynose.
+- Notes / custom configuration: Uses the Poky distro and the shared local configuration from the board YAML. The in-repository `imx8mp-lpddr4-frdm.conf` machine configuration sets `MACHINEOVERRIDES` for `imx8mp-lpddr4-frdm` and is adapted from the NXP FRDM reference configuration for Yocto Wrynose.
 
 ## 4. Flashing and Booting
 - Image type: core-image-full-cmdline for the imx8mp-lpddr4-frdm machine
@@ -34,7 +34,7 @@
 
 ## 6. References
 - Vendor documentation: [NXP FRDM i.MX8M Plus quick reference and board documentation](https://www.nxp.com/docs/en/quick-reference-guide/FRDMIMX8MPLUSQSG.pdf)
-- Board support files: kas/boards/frdm-imx8mp.yaml, layers/meta-boardfarm/conf/machine/imx8mpfrdm.conf, layers/meta-freescale
+- Board support files: kas/boards/frdm-imx8mp.yaml, layers/meta-boardfarm/conf/machine/imx8mp-lpddr4-frdm.conf, layers/meta-freescale
 - Related notes / links: Repository build instructions in README.md and validation logs in Validation/FRDM-i.MX8MP
 
 
