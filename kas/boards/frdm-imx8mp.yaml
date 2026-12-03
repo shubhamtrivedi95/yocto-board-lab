@@ -36,4 +36,5 @@ repos:
 
 local_conf_header: 
   imx8_customization: |
-
+  multiconfig: |
+    BBMULTICONFIG = "ci-qemu64"
