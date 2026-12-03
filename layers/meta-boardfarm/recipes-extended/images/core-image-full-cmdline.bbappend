@@ -18,7 +18,7 @@ IMAGE_INSTALL:append:beagley-ai = " \
     wifi-firstboot \
 "
 
-IMAGE_INSTALL:append:beaglebone-yocto:imx8mpfrdm = " \
+IMAGE_INSTALL:append:beaglebone-yocto:imx8mp-lpddr4-frdm = " \
     zstd \
 "
 
