@@ -7,3 +7,7 @@ machine: "radxa-zero-3w"
 distro: "poky"
 target:
   - "core-image-full-cmdline"
+
+local_conf_header: 
+  multiconfig: |
+    BBMULTICONFIG = "ci-qemu64"

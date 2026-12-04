@@ -5,6 +5,9 @@ header:
 
 machine: "rock-5b"
 
+local_conf_header: 
+  multiconfig: |
+    BBMULTICONFIG = "ci-qemu64"
 
 # WARNING: linux-yocto-6.18.24+git-r0 do_kernel_configcheck: [kernel config]: This BSP contains fragments with warnings:
 
