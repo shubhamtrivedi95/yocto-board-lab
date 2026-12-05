@@ -317,7 +317,7 @@ To boot the QEMU-built image:
 # Build the image first using kas-container
 ./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
 # Run the image in qemu using kas command
-kas -- shell kas/boards/armqemu.yaml -c "runqemu qemuarm nographic slirp"
+kas -- shell kas/boards/qemuarm.yaml -c "runqemu qemuarm nographic slirp"
 ```
 
 In the `runqemu` command:
@@ -334,8 +334,8 @@ In the `runqemu` command:
 
 | Status | Board                          | Image                     | Notes                                     |
 |--------|--------------------------------|---------------------------|-------------------------------------------|
-| ⬜     | qemuarm                        | core-image-full-cmdline   | Successfully boots in QEMU when built with `kas`; currently fails to boot when built with `run-kas.sh`.  |
-| ⬜     | qemuarm64                      | core-image-full-cmdline   | Successfully boots in QEMU when built with `kas`; currently fails to boot when built with `run-kas.sh`.  |
+| ✅     | qemuarm                        | core-image-full-cmdline   | Successfully booted.                      |
+| ✅     | qemuarm64                      | core-image-full-cmdline   | Successfully booted.                      |
 | ✅     | Raspberry Pi 5                 | core-image-full-cmdline   | Successfully booted                       |
 | ✅     | FRDM-iMX8MP                    | core-image-full-cmdline   | Successfully booted, AI Validation pending|
 | ✅     | FRDM-i.MX95 Pro                | core-image-full-cmdline   | Successfully booted, AI Validation pending|
