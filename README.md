@@ -48,6 +48,11 @@ This repository provides Yocto build support, board metadata, and example comman
 
 It also includes work-in-progress support for additional boards and planned BSP integrations.
 
+The `boardfarm` distro and `boardfarm-image` are currently supported only for
+`qemuarm`, `qemuarm64`, and FRDM-i.MX95 Pro. Other boards use their
+board-specific configurations and images; Boardfarm support for them is not
+yet available.
+
 To reduce build times, builds can reuse a pre-populated `downloads` directory and `sstate-cache` instead of fetching sources and recompiling unchanged components. See [Backup and restore of downloads and sstate-cache](#11-backup-and-restore-of-downloads-and-sstate-cache).
 
 ## 2. Supported Boards
@@ -208,7 +213,7 @@ Run the board's configured build target with `kas`:
 MIRROR_DATA_PATH="$HOME/yocto/yocto_data" .venv/bin/kas build kas/boards/bbb.yaml
 ```
 
-`MIRROR_DATA_PATH` is optional; when omitted, the project defaults to `$HOME/yocto_data`. The default `BUILD_TYPE` is `normal`, which reuses caches from this path when they exist. To populate or refresh the cache instead, prefix the command with `BUILD_TYPE=master`.
+`MIRROR_DATA_PATH` is optional; when omitted, the project defaults to `$HOME/yocto_data`. The default `BUILD_TYPE` is `normal`, which reuses caches from this path when they exist. To populate or refresh the cache instead, prefix the command with `BUILD_TYPE=master`. For supported `boardfarm-image` machines, prefix the command with `IMAGE_VARIANT=development` to build a development image (root login with an empty password); the default is `production`.
 
 ### 6.2 Option 2: `kas-container` with `run-kas.sh`
 
@@ -237,6 +242,8 @@ Use the repository's [board_farm.DockerFile](board_farm.DockerFile) to build a c
 `run-kas.sh` builds the image from the given Dockerfile (tagged `yocto-board-lab-custom` by default; change with `--image-name`, and set the build context with `--docker-context`) and runs `kas-container` with it. Custom images must implement the kas-container 5.4 image contract; extending the official kas 5.4 image is recommended. The same command works without `--shared-dir` if you do not need a shared cache.
 
 The board-specific examples below use `run-kas.sh` (Option 2). For Option 1, replace the wrapper call with `.venv/bin/kas build <kas-file-path>`.
+Only the FRDM-i.MX95 Pro, qemuarm, and qemuarm64 configurations below select
+the `boardfarm` distro and `boardfarm-image`.
 
 ### 6.4 BeagleBone Black
 
@@ -275,39 +282,103 @@ ensure the patch is present if you maintain local changes in that layer.
 ### 6.9 FRDM-i.MX95 Pro
 
 ```bash
-./run-kas.sh -- shell kas/boards/frdm-imx95-pro.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
+./run-kas.sh -- shell kas/boards/frdm-imx95-pro.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
 ```
 
 ### 6.10 Arm QEMU (qemuarm)
 
 ```bash
-./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
+./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
 ```
 
 ### 6.11 Arm64 QEMU (qemuarm64)
 
 ```bash
-./run-kas.sh -- shell kas/boards/qemuarm64.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
+./run-kas.sh -- shell kas/boards/qemuarm64.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
 ```
 
 ### 6.12 Common BitBake commands
 
-Run these commands inside the `kas` shell to build or clean individual recipes, build a complete image, or create an SDK:
+Run these commands inside the `kas` shell for a supported Boardfarm machine to build or clean individual recipes, build the image, or create an SDK:
 
 ```bash
 # Clean and rebuild a recipe
 bitbake -c cleanall example && bitbake example
 
 # Build the configured image
-bitbake core-image-full-cmdline
+bitbake boardfarm-image
 
 # Build an SDK for the configured image
-bitbake -c populate_sdk core-image-full-cmdline
+bitbake -c populate_sdk boardfarm-image
 ```
 
 Append `-f` to force a specific task to run instead of reusing cached results.
+For other machines, substitute their configured image target shown above.
 
 The board's SDK output directory is configured in [kas/common/common.yaml](kas/common/common.yaml) as `build/boardfarm/sdk/<machine>/`.
+
+#### Image versions and release tags
+
+The `boardfarm-image` artifact filename includes a Git-derived SemVer version.
+Release tags in this repository follow these rules:
+
+- Use `vMAJOR.MINOR.PATCH` for a final release, for example `v1.0.1`, or
+  `vMAJOR.MINOR.PATCH-rc.N` for a release candidate, for example
+  `v1.0.1-rc.1`. Components and the RC number are non-negative integers
+  without leading zeroes. Other tag formats are ignored for image versioning.
+- Tags must increase in SemVer precedence along Git ancestry. For a given
+  version, `-rc.1` precedes `-rc.2`, and all RCs precede the final release.
+  Multiple recognized tags on one commit are rejected, except for one RC and
+  its matching final release tag; the final version is selected in that case.
+- Keep tags immutable and create releases on a clean, linear release history.
+  Do not move or delete published tags, or add tags retroactively to previously
+  built history: doing so can change versions. Divergent branches and older
+  checkouts are not globally ordered.
+- Builds require complete Git history and at least one reachable recognized
+  tag. The highest reachable tag by SemVer precedence is selected.
+
+For example, after preparing the candidate commit, create and publish an
+annotated tag:
+
+```bash
+git tag -a v1.0.1-rc.1 -m "Release candidate 1.0.1-rc.1"
+git push origin v1.0.1-rc.1
+```
+
+Once ready, create the final tag on the candidate commit or a later commit:
+
+```bash
+git tag -a v1.0.1 -m "Release 1.0.1"
+git push origin v1.0.1
+```
+
+Both annotated and lightweight tags are supported. At a tag, the image version
+uses the tag without `v` plus `+g<8-character-commit-id>`. After `v1.0.0`,
+untagged commits use the next patch version, such as `1.0.1-dev.2`. After
+`v1.0.1-rc.1`, they use `1.0.1-rc.1.dev.2`; this is newer than `rc.1` and
+older than `rc.2` and the final `1.0.1`. The development number counts commits
+reachable from HEAD but not from the selected tag. The eight-character commit
+prefix is not guaranteed to be unique.
+
+The patch increment is provisional: it does not create a release tag or
+require the next release to be a patch release. A later minor or major release
+can be tagged instead, provided its version increases. The increment preserves
+SemVer ordering along the release history: `1.0.0 < 1.0.1-dev.1 <
+1.0.1-dev.2 < 1.0.1-rc.1 < 1.0.1`. Keeping the old version as
+`1.0.0-dev.1` would make the new build older than `1.0.0`; using
+`1.0.0+dev.1` would give it the same precedence because SemVer ignores build
+metadata. The `dev` suffix describes Git history, not the image's development
+or production variant.
+
+Tracked or untracked changes add `.dirty` to the build metadata. SemVer ignores
+build metadata for precedence, so dirty builds and builds from different
+branches are not uniquely ordered by this scheme.
+The image's `/etc/os-release` records the image basename in `IMAGE_ID`, the
+same Git-derived version in `IMAGE_VERSION`, and the selected image variant in
+`VARIANT_ID`. Builds outside kas must set `IMAGE_VARIANT` and include it in
+`OVERRIDES`. These fields are added during root filesystem creation and may be
+overwritten if the `os-release` package is upgraded. Image versioning does not
+change package versions or prevent package `version-going-backwards` QA errors.
 
 ## 7. Running QEMU
 
@@ -315,7 +386,7 @@ To boot the QEMU-built image:
 
 ```bash
 # Build the image first using kas-container
-./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
+./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
 # Run the image in qemu using kas command
 kas -- shell kas/boards/qemuarm.yaml -c "runqemu qemuarm nographic slirp"
 ```
@@ -328,9 +399,14 @@ In the `runqemu` command:
   root privileges. `runqemu` forwards host port `2222` to guest port `22` and
   host port `2323` to guest port `23` by default. Connect to a forwarded port
   on the host (for example, `ssh -p 2222 root@127.0.0.1`) if the corresponding
-  service is running in the guest.
+  service is running in the guest. Root login with an empty password is only
+  enabled in development images (`./run-kas.sh --dev-image ...`).
 
 ## 8. Status Matrix
+
+The earlier boot results below used the listed images. For qemuarm, qemuarm64,
+and FRDM-i.MX95 Pro, the current Boardfarm configuration is new and those
+earlier Poky boot results do not validate `boardfarm-image`.
 
 | Status | Board                          | Image                     | Notes                                     |
 |--------|--------------------------------|---------------------------|-------------------------------------------|
@@ -358,6 +434,7 @@ The wrapper script will create a Python virtual environment in `.venv` and insta
 
 - Host networking is enabled by default. Pass `--no-host-network` before `--` to omit `--network host` from the container runtime arguments. Without host networking, reaching services forwarded by QEMU from the host may require additional container network or port-forwarding configuration.
 - `--shared-dir <directory>` mounts the host directory at `/builder/yocto_data` inside the container.
+- `--dev-image` exports `IMAGE_VARIANT=development` to the container. Without this option, `IMAGE_VARIANT=production` is used. For the three supported Boardfarm machines, development images enable root login with an empty password (`allow-root-login empty-root-password allow-empty-password`).
 - `--build-type normal` is the default mode (used when `--build-type` is omitted) and does not require `--shared-dir` unless you want to reuse or persist caches on the host.
 - `--build-type master` requires `--shared-dir` and is used when you want the container to read from and write to a host-side shared `downloads`/`sstate-cache` directory.
 
