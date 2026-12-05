@@ -18,9 +18,8 @@ IMAGE_INSTALL:append:beagley-ai = " \
     wifi-firstboot \
 "
 
-IMAGE_INSTALL:append:beaglebone-yocto:imx8mp-lpddr4-frdm = " \
-    zstd \
-"
+IMAGE_INSTALL:append:beaglebone-yocto = " zstd"
+IMAGE_INSTALL:append:imx8mp-lpddr4-frdm = " zstd"
 
 IMAGE_INSTALL:append = " e2fsprogs-resize2fs"
 
