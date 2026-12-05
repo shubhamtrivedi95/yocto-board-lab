@@ -1,0 +1,30 @@
+shubham@shubham-Yoga-Pro-7-14IAH10:~/yocto/yocto-board-lab$ ssh -p 2222 root@localhost
+Last login: Sat Dec  5 04:32:08 2026 from 10.0.2.2
+
+WARNING: Poky is a reference Yocto Project distribution that should be used for
+testing and development purposes only. It is recommended that you create your
+own distribution for production use.
+
+root@qemuarm64:~# uname -a
+Linux qemuarm64 6.18.52-yocto-standard #1 SMP PREEMPT Wed Sep 23 03:10:06 UTC 2026 aarch64 GNU/Linux
+root@qemuarm64:~# hostnamectl 
+ Static hostname: qemuarm64
+       Icon name: computer-vm
+         Chassis: vm 🖴
+      Machine ID: eb536dc2b9bd449ca8d8462c55ab39ca
+         Boot ID: 418122ab72d54f87b492070ba6463d36
+  Virtualization: qemu
+Operating System: Poky (Yocto Project Reference Distro) 6.0 (wrynose)
+     CPE OS Name: cpe:/o:openembedded:poky:6.0
+          Kernel: Linux 6.18.52-yocto-standard
+    Architecture: arm64
+root@qemuarm64:~# cat /etc/os-release 
+ID=poky
+NAME="Poky (Yocto Project Reference Distro)"
+VERSION="6.0 (wrynose)"
+VERSION_ID=6.0
+VERSION_CODENAME="wrynose"
+PRETTY_NAME="Poky (Yocto Project Reference Distro) 6.0 (wrynose)"
+CPE_NAME="cpe:/o:openembedded:poky:6.0"
+root@qemuarm64:~# cat /proc/device-tree/model 
+linux,dummy-virtroot@qemuarm64:~# 
