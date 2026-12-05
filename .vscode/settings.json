@@ -3,12 +3,14 @@
   "python.autoComplete.extraPaths": [
     "${workspaceFolder}/layers/openembedded-core/meta/lib",
     "${workspaceFolder}/layers/bitbake/lib",
-    "${workspaceFolder}/layers/meta/lib"
+    "${workspaceFolder}/layers/meta/lib",
+    "${workspaceFolder}/layers/meta-boardfarm/lib"
   ],
   "python.analysis.extraPaths": [
     "${workspaceFolder}/layers/openembedded-core/meta/lib",
     "${workspaceFolder}/layers/bitbake/lib",
-    "${workspaceFolder}/layers/meta/lib"
+    "${workspaceFolder}/layers/meta/lib",
+    "${workspaceFolder}/layers/meta-boardfarm/lib"
   ],
   "files.associations": {
     "*.conf": "bitbake",
