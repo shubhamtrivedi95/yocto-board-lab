@@ -3,3 +3,5 @@ build*
 layers/*
 !layers/meta-boardfarm
 .kas_shell_history
+layers/meta-boardfarm/lib/boardfarm/__pycache__/*
+layers/meta-boardfarm/tests/__pycache__/*
