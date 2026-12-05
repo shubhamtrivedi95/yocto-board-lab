@@ -18,7 +18,7 @@ usage()
 {
     cat <<EOF
 Usage:
-    $0 [--build-type <normal|master>] [--shared-dir <directory>] [--no-host-network]
+    $0 [--build-type <normal|master>] [--dev-image] [--shared-dir <directory>] [--no-host-network]
        [--ssh-key <private-key-file>] [--ssh-known-hosts-file <file>]
        [--ssh-known-host <host>]...
        [--ssh-accept-new-hosts] [--dockerfile <file>] [--image-name <name>]
@@ -68,6 +68,10 @@ Options:
         Value exported to the container as BUILD_TYPE.
         Optional. Defaults to normal when not specified.
 
+    --dev-image
+        Export IMAGE_VARIANT=development to the container.
+        Optional. Defaults to IMAGE_VARIANT=production.
+
     --no-host-network
         Do not pass --network host to kas-container.
         Host networking is enabled by default.
@@ -87,6 +91,8 @@ Examples:
     $0 --shared-dir "\$HOME/yocto/yocto_data" -- shell kas/boards/bbb.yaml
 
     $0 --build-type normal -- shell kas/boards/bbb.yaml
+
+    $0 --dev-image -- shell kas/boards/bbb.yaml
 
     $0 --no-host-network -- shell kas/boards/qemuarm.yaml
 
@@ -116,6 +122,7 @@ SHARED_DIR=""
 KAS_ARGS=()
 
 BUILD_TYPE="normal"
+IMAGE_VARIANT="production"
 HOST_NETWORK=true
 
 SSH_KEY=""
@@ -166,6 +173,11 @@ while [[ $# -gt 0 ]]; do
 
             BUILD_TYPE="$2"
             shift 2
+            ;;
+
+        --dev-image)
+            IMAGE_VARIANT="development"
+            shift
             ;;
 
         --no-host-network)
@@ -354,12 +366,12 @@ if [[ -n "$SHARED_DIR" ]]; then
     RUNTIME_ARGS="-v ${SHARED_DIR}:/builder/yocto_data"
 fi
 
-# Always pass the validated BUILD_TYPE to the container
+# Always pass the validated BUILD_TYPE and IMAGE_VARIANT to the container
 if [[ -n "$RUNTIME_ARGS" ]]; then
     RUNTIME_ARGS+=" "
 fi
 
-RUNTIME_ARGS+="-e BUILD_TYPE=${BUILD_TYPE}"
+RUNTIME_ARGS+="-e BUILD_TYPE=${BUILD_TYPE} -e IMAGE_VARIANT=${IMAGE_VARIANT}"
 
 if [[ "$HOST_NETWORK" == true ]]; then
     RUNTIME_ARGS+=" --network host"
