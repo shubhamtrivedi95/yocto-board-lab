@@ -17,11 +17,11 @@
 ## 3. Yocto / Build Setup
 - Machine name: qemuarm64
 - Layers used: Shared Yocto layers from common.yaml
-- Build command: ./run-kas.sh -- shell kas/boards/qemuarm64.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
+- Build command: ./run-kas.sh -- shell kas/boards/qemuarm64.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
 - Notes / custom configuration: Uses the Poky distro and the standard QEMU ARM64 machine definition
 
 ## 4. Flashing and Booting
-- Image type: core-image-full-cmdline
+- Image type: boardfarm-image
 - Flashing method: Not applicable; the image is run through QEMU
 - Boot instructions: kas shell kas/boards/qemuarm64.yaml -c "runqemu qemuarm nographic slirp"
 - Common issues: Emulator setup issues and missing QEMU dependencies
