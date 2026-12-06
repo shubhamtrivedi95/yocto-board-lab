@@ -5,9 +5,8 @@ header:
     - kas/common/common.yaml
 
 machine: "imx95-19x19-lpddr5-frdm-pro"
-distro: "poky"
 target:
-  - "core-image-full-cmdline"
+  - "boardfarm-image"
 
 repos:
   meta-freescale:
