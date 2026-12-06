@@ -17,11 +17,11 @@
 ## 3. Yocto / Build Setup
 - Machine name: imx95-19x19-lpddr5-frdm-pro
 - Layers used: meta-freescale, meta-imx (meta-imx-bsp), meta-secure-core, and the shared Yocto layers from common.yaml
-- Build command: ./run-kas.sh -- shell kas/boards/frdm-imx95-pro.yaml -c "bitbake -c cleanall core-image-full-cmdline && bitbake core-image-full-cmdline"
+- Build command: ./run-kas.sh -- shell kas/boards/frdm-imx95-pro.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
 - Notes / custom configuration: Uses the Poky distro and the shared local configuration from the board YAML. The machine configuration is provided by meta-imx-bsp (imx95-19x19-lpddr5-frdm-pro.conf).
 
 ## 4. Flashing and Booting
-- Image type: core-image-full-cmdline for the imx95-19x19-lpddr5-frdm-pro machine
+- Image type: boardfarm-image for the imx95-19x19-lpddr5-frdm-pro machine
 - Flashing method: Write the generated image to an SD card or internal storage using the board’s supported flashing path
 - Boot instructions: Insert boot media, power on the board, and use the serial console (`ttyACM0` on the host, `ttyLP0` on the target, 115200 baud) if necessary for troubleshooting
 - Common issues: Boot device selection and flashing errors on the target storage medium
@@ -52,8 +52,8 @@ build/boardfarm/images/imx95-19x19-lpddr5-frdm-pro/
 
 Key files:
 
-- `core-image-full-cmdline-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.zst`
-- `core-image-full-cmdline-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.bmap`
+- `boardfarm-image-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.zst`
+- `boardfarm-image-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.bmap`
 
 Prefer using `bmaptool` with the `.bmap` file when available — it writes only used blocks and is faster.
 
@@ -74,7 +74,7 @@ From the workspace root:
 
 ```bash
 pushd build/boardfarm/images/imx95-19x19-lpddr5-frdm-pro
-sudo bmaptool copy --bmap core-image-full-cmdline-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.bmap core-image-full-cmdline-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.zst /dev/sdX
+sudo bmaptool copy --bmap boardfarm-image-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.bmap boardfarm-image-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.zst /dev/sdX
 sudo sync
 popd
 ```
@@ -86,7 +86,7 @@ Fallback (if `bmaptool` is not available):
 
 ```bash
 pushd build/boardfarm/images/imx95-19x19-lpddr5-frdm-pro
-zstd -dc core-image-full-cmdline-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.zst | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+zstd -dc boardfarm-image-imx95-19x19-lpddr5-frdm-pro.rootfs.wic.zst | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 sudo sync
 popd
 ```
