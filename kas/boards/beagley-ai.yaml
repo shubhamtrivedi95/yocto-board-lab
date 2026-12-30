@@ -28,10 +28,6 @@ repos:
       meta-arago-extras:
 
   meta-openembedded:
-    url: "https://git.openembedded.org/meta-openembedded"
-    branch: "wrynose"
-    commit: "a43f0d532c399458cae44ce66f3799a220fbb497"
-    path: "layers/meta-openembedded"
     layers:
       meta-networking:
       meta-python:
