@@ -4,7 +4,7 @@ header:
   includes:
     - kas/common/common.yaml
 
-machine: "imx93w-14x12-lpddr4x-frdm"
+machine: "imx93-11x11-lpddr4x-frdm"
 distro: "poky"
 target:
   - "core-image-full-cmdline"
