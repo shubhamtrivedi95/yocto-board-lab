@@ -551,8 +551,7 @@ Contributions are welcome. Please open issues or provide patches for:
 
 | Document | Content |
 | --- | --- |
-| [CRA plan](docs/security/CRA-PLAN.md) | Phases for making Boardfarm ready for the EU Cyber Resilience Act (CRA) |
-| [Security TODO](docs/security/security-todo.md) | SBOM, audit and network testing tasks |
+| [CRA plan](docs/security/CRA-PLAN.md) | Phases for making Boardfarm ready for the EU Cyber Resilience Act (CRA), including the SBOM, audit and network testing tasks |
 | [CVE status](docs/security/CVE-STATUS.md) | Solved CVEs with the reason for each fix, and the CVEs that are still open |
 | [CRA regulation (PDF)](https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202402847) | Download of Regulation (EU) 2024/2847 from EUR-Lex |
 
