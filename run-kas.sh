@@ -19,6 +19,7 @@ usage()
     cat <<EOF
 Usage:
     $0 [--build-type <normal|master>] [--dev-image] [--shared-dir <directory>] [--no-host-network]
+       [--no-host-paths]
        [--ssh-key <private-key-file>] [--ssh-known-hosts-file <file>]
        [--ssh-known-host <host>]...
        [--ssh-accept-new-hosts] [--dockerfile <file>] [--image-name <name>]
@@ -76,6 +77,14 @@ Options:
         Do not pass --network host to kas-container.
         Host networking is enabled by default.
 
+    --no-host-paths
+        Run the build under /work inside the container. By default, the build
+        runs at the same absolute path inside the container as on the host, so
+        paths in the build output can be opened directly on the host (e.g. by
+        clicking them in the VS Code terminal).
+        BitBake rejects a TMPDIR created under another path: existing
+        build/tmp* directories must be removed once when switching.
+
     --shared-dir <directory>
         Optional host directory mounted as:
         /builder/yocto_data
@@ -124,6 +133,7 @@ KAS_ARGS=()
 BUILD_TYPE="normal"
 IMAGE_VARIANT="production"
 HOST_NETWORK=true
+HOST_PATHS=true
 
 SSH_KEY=""
 DOCKERFILE=""
@@ -182,6 +192,11 @@ while [[ $# -gt 0 ]]; do
 
         --no-host-network)
             HOST_NETWORK=false
+            shift
+            ;;
+
+        --no-host-paths)
+            HOST_PATHS=false
             shift
             ;;
 
@@ -375,6 +390,30 @@ RUNTIME_ARGS+="-e BUILD_TYPE=${BUILD_TYPE} -e IMAGE_VARIANT=${IMAGE_VARIANT}"
 
 if [[ "$HOST_NETWORK" == true ]]; then
     RUNTIME_ARGS+=" --network host"
+fi
+
+# Mount the work directory at its host path as well, and make kas use that
+# path. These arguments follow kas-container's own "-e KAS_WORK_DIR=/work", and
+# the last value wins.
+if [[ "$HOST_PATHS" == true ]]; then
+
+    HOST_WORK_DIR="$(realpath "${KAS_WORK_DIR:-$PWD}")"
+    HOST_PATH_ARGS=" -v ${HOST_WORK_DIR}:${HOST_WORK_DIR}:rw -e KAS_WORK_DIR=${HOST_WORK_DIR}"
+
+    if [[ -n "${KAS_BUILD_DIR:-}" ]]; then
+        mkdir -p "$KAS_BUILD_DIR"
+        HOST_BUILD_DIR="$(realpath "$KAS_BUILD_DIR")"
+        HOST_PATH_ARGS+=" -v ${HOST_BUILD_DIR}:${HOST_BUILD_DIR}:rw -e KAS_BUILD_DIR=${HOST_BUILD_DIR}"
+    fi
+
+    # kas-container splits the runtime arguments on whitespace
+    if [[ "${HOST_WORK_DIR}${HOST_BUILD_DIR:-}" =~ [[:space:]] ]]; then
+        echo "ERROR: host paths do not support directories containing whitespace." >&2
+        echo "       Pass --no-host-paths to build under /work instead." >&2
+        exit 1
+    fi
+
+    RUNTIME_ARGS+="$HOST_PATH_ARGS"
 fi
 
 # -----------------------------------------------------------------------------
