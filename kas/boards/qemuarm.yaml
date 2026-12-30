@@ -4,4 +4,4 @@ header:
       - kas/common/common.yaml
 machine: "qemuarm"
 target:
-  - "boardfarm-image"
+  - "boardfarm-image-cmdline"

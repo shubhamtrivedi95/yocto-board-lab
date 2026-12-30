@@ -6,4 +6,4 @@ header:
 
 machine: "qemuarm64"
 target:
-  - "boardfarm-image"
+  - "boardfarm-image-cmdline"

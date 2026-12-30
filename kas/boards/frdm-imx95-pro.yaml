@@ -6,7 +6,7 @@ header:
 
 machine: "imx95-19x19-lpddr5-frdm-pro"
 target:
-  - "boardfarm-image"
+  - "boardfarm-image-cmdline"
 
 repos:
   meta-freescale:
