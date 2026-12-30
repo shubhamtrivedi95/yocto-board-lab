@@ -37,6 +37,8 @@ A Yocto project repository for building Embedded Linux images across multiple de
   - [11.2 Restore](#112-restore)
 - [12. Inspect a generated root filesystem image](#12-inspect-a-generated-root-filesystem-image)
 - [13. Contributing](#13-contributing)
+- [14. Security and CRA compliance](#14-security-and-cra-compliance)
+  - [14.1 Track vulnerabilities with Dependency-Track](#141-track-vulnerabilities-with-dependency-track)
 
 ## 1. Overview
 
@@ -48,7 +50,7 @@ This repository provides Yocto build support, board metadata, and example comman
 
 It also includes work-in-progress support for additional boards and planned BSP integrations.
 
-The `boardfarm` distro and `boardfarm-image` are currently supported only for
+The `boardfarm` distro and `boardfarm-image-minimal` are currently supported only for
 `qemuarm`, `qemuarm64`, and FRDM-i.MX95 Pro. Other boards use their
 board-specific configurations and images; Boardfarm support for them is not
 yet available.
@@ -68,6 +70,7 @@ To reduce build times, builds can reuse a pre-populated `downloads` directory an
 
 - Nvidia Jetson Orin Nano DevKit/Nvidia Jeston Orin Nano Module 8GB
 - Radxa Rock 5T
+- FRDM-iMX93
 - MilkV Duo S
 
 ## 4. Prerequisites
@@ -213,7 +216,7 @@ Run the board's configured build target with `kas`:
 MIRROR_DATA_PATH="$HOME/yocto/yocto_data" .venv/bin/kas build kas/boards/bbb.yaml
 ```
 
-`MIRROR_DATA_PATH` is optional; when omitted, the project defaults to `$HOME/yocto_data`. The default `BUILD_TYPE` is `normal`, which reuses caches from this path when they exist. To populate or refresh the cache instead, prefix the command with `BUILD_TYPE=master`. For supported `boardfarm-image` machines, prefix the command with `IMAGE_VARIANT=development` to build a development image (root login with an empty password); the default is `production`.
+`MIRROR_DATA_PATH` is optional; when omitted, the project defaults to `$HOME/yocto_data`. The default `BUILD_TYPE` is `normal`, which reuses caches from this path when they exist. To populate or refresh the cache instead, prefix the command with `BUILD_TYPE=master`. For supported `boardfarm-image-minimal` machines, prefix the command with `IMAGE_VARIANT=development` to build a development image (root login with an empty password); the default is `production`.
 
 ### 6.2 Option 2: `kas-container` with `run-kas.sh`
 
@@ -243,7 +246,7 @@ Use the repository's [board_farm.DockerFile](board_farm.DockerFile) to build a c
 
 The board-specific examples below use `run-kas.sh` (Option 2). For Option 1, replace the wrapper call with `.venv/bin/kas build <kas-file-path>`.
 Only the FRDM-i.MX95 Pro, qemuarm, and qemuarm64 configurations below select
-the `boardfarm` distro and `boardfarm-image`.
+the `boardfarm` distro and `boardfarm-image-minimal`.
 
 ### 6.4 BeagleBone Black
 
@@ -282,19 +285,19 @@ ensure the patch is present if you maintain local changes in that layer.
 ### 6.9 FRDM-i.MX95 Pro
 
 ```bash
-./run-kas.sh -- shell kas/boards/frdm-imx95-pro.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
+./run-kas.sh -- shell kas/boards/frdm-imx95-pro.yaml -c "bitbake -c cleanall boardfarm-image-minimal && bitbake boardfarm-image-minimal"
 ```
 
 ### 6.10 Arm QEMU (qemuarm)
 
 ```bash
-./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
+./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall boardfarm-image-minimal && bitbake boardfarm-image-minimal"
 ```
 
 ### 6.11 Arm64 QEMU (qemuarm64)
 
 ```bash
-./run-kas.sh -- shell kas/boards/qemuarm64.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
+./run-kas.sh -- shell kas/boards/qemuarm64.yaml -c "bitbake -c cleanall boardfarm-image-minimal && bitbake boardfarm-image-minimal"
 ```
 
 ### 6.12 Common BitBake commands
@@ -306,10 +309,10 @@ Run these commands inside the `kas` shell for a supported Boardfarm machine to b
 bitbake -c cleanall example && bitbake example
 
 # Build the configured image
-bitbake boardfarm-image
+bitbake boardfarm-image-minimal
 
 # Build an SDK for the configured image
-bitbake -c populate_sdk boardfarm-image
+bitbake -c populate_sdk boardfarm-image-minimal
 ```
 
 Append `-f` to force a specific task to run instead of reusing cached results.
@@ -319,7 +322,7 @@ The board's SDK output directory is configured in [kas/common/common.yaml](kas/c
 
 #### Image versions and release tags
 
-The `boardfarm-image` artifact filename includes a Git-derived SemVer version.
+The `boardfarm-image-minimal` artifact filename includes a Git-derived SemVer version.
 Release tags in this repository follow these rules:
 
 - Use `vMAJOR.MINOR.PATCH` for a final release, for example `v1.0.1`, or
@@ -386,7 +389,7 @@ To boot the QEMU-built image:
 
 ```bash
 # Build the image first using kas-container
-./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall boardfarm-image && bitbake boardfarm-image"
+./run-kas.sh -- shell kas/boards/qemuarm.yaml -c "bitbake -c cleanall boardfarm-image-minimal && bitbake boardfarm-image-minimal"
 # Run the image in qemu using kas command
 kas -- shell kas/boards/qemuarm.yaml -c "runqemu qemuarm nographic slirp"
 ```
@@ -406,7 +409,7 @@ In the `runqemu` command:
 
 The earlier boot results below used the listed images. For qemuarm, qemuarm64,
 and FRDM-i.MX95 Pro, the current Boardfarm configuration is new and those
-earlier Poky boot results do not validate `boardfarm-image`.
+earlier Poky boot results do not validate `boardfarm-image-minimal`.
 
 | Status | Board                          | Image                     | Notes                                     |
 |--------|--------------------------------|---------------------------|-------------------------------------------|
@@ -419,6 +422,7 @@ earlier Poky boot results do not validate `boardfarm-image`.
 | ✅     | BeagleY-AI Rev-A               | arago-base-image          | Successfully booted, AI validation pending|
 | ✅     | Radxa Zero 3W                  | core-image-full-cmdline   | Successfully booted                       |
 | ⬜     | Radxa Rock 5T                  | core-image-full-cmdline   | RK3588 support evaluation                 |
+| ⬜     | FRDM-iMX93                     | core-image-full-cmdline   | Waiting for hardware                      |
 | ⬜     | MilkV Duo S                    | core-image-full-cmdline   | Vendor BSP review required                |
 | ⬜     | NVIDIA Jetson Orin Nano DevKit | demo-image-base           | Image build complete successfully, boot up is pending    |
 
@@ -433,6 +437,7 @@ earlier Poky boot results do not validate `boardfarm-image`.
 The wrapper script will create a Python virtual environment in `.venv` and install `kas==5.4` automatically if needed. It forwards the arguments after `--` directly to `kas-container`.
 
 - Host networking is enabled by default. Pass `--no-host-network` before `--` to omit `--network host` from the container runtime arguments. Without host networking, reaching services forwarded by QEMU from the host may require additional container network or port-forwarding configuration.
+- By default, the build runs at the same absolute path inside the container as on the host, so paths in the build output can be opened directly, for example by clicking them in the VS Code terminal. Pass `--no-host-paths` before `--` to build under `/work` instead. BitBake refuses to reuse a `TMPDIR` created under a different path, so remove the existing `build/tmp*` directories once when switching between the two modes, including when upgrading from a checkout that built under `/work`; the sstate cache is still reused.
 - `--shared-dir <directory>` mounts the host directory at `/builder/yocto_data` inside the container.
 - `--dev-image` exports `IMAGE_VARIANT=development` to the container. Without this option, `IMAGE_VARIANT=production` is used. For the three supported Boardfarm machines, development images enable root login with an empty password (`allow-root-login empty-root-password allow-empty-password`).
 - `--build-type normal` is the default mode (used when `--build-type` is omitted) and does not require `--shared-dir` unless you want to reuse or persist caches on the host.
@@ -541,3 +546,76 @@ Contributions are welcome. Please open issues or provide patches for:
 - BSP updates
 - image configuration improvements
 - build and runtime troubleshooting
+
+## 14. Security and CRA compliance
+
+| Document | Content |
+| --- | --- |
+| [CRA plan](docs/security/CRA-PLAN.md) | Phases for making Boardfarm ready for the EU Cyber Resilience Act (CRA) |
+| [Security TODO](docs/security/security-todo.md) | SBOM, audit and network testing tasks |
+| [CVE status](docs/security/CVE-STATUS.md) | Solved CVEs with the reason for each fix, and the CVEs that are still open |
+| [CRA regulation (PDF)](https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202402847) | Download of Regulation (EU) 2024/2847 from EUR-Lex |
+
+### 14.1 Track vulnerabilities with Dependency-Track
+
+[Dependency-Track](https://dependencytrack.org/) is a web application that reads the CycloneDX files from a build. It lists every package in the image and shows newly published CVEs without a rebuild. It runs on your own machine and only needs Docker with Compose v2.
+
+**1. Start it.** Download the official Compose file to a folder outside this repository, then start the application:
+
+```bash
+mkdir -p ~/dependency-track && cd ~/dependency-track
+curl -LO https://dependencytrack.org/docker-compose.yml
+docker compose up -d
+docker compose ps
+```
+
+**2. Log in** at <http://localhost:8081> with user `admin` and password `admin`. You must choose a new password at the first login. The API server listens on <http://localhost:8080>. On a new installation, findings only appear after the vulnerability databases have been downloaded.
+
+**3. Find the CycloneDX files.** Every `boardfarm` image build writes them to `build/boardfarm/images/<machine>/`:
+
+| File | Content |
+| --- | --- |
+| `<image>-<machine>.rootfs.cyclonedx.bom.json` | SBOM: the packages in the image |
+| `<image>-<machine>.rootfs.cyclonedx.vex.json` | VEX: the CVEs that Yocto already knows are patched or not applicable |
+
+For example, the SBOM of the minimal production image for `qemuarm64` is `boardfarm-image-minimal-prod-qemuarm64.rootfs.cyclonedx.bom.json`.
+
+**4. Upload them:**
+
+1. Select **Projects > Create Project**. Use the image name as the project name and the image version as its version.
+2. In the project, open **Components**, select **Upload BOM** and choose the `.bom.json` file.
+3. Wait until the findings appear under **Audit Vulnerabilities**.
+4. On the same tab, select **Apply VEX** and choose the `.vex.json` file.
+
+Upload the VEX last. It only updates findings that already exist, so uploading it too early has no effect.
+
+To upload the SBOM from the command line, first create a team and an API key under **Administration > Access Management > Teams**. The team needs the `BOM_UPLOAD` and `PROJECT_CREATION_UPLOAD` permissions. Then run this from the root of this repository:
+
+```bash
+# Set DT_API_KEY in your shell. Never commit the key.
+curl -X POST http://localhost:8080/api/v1/bom \
+  -H "X-Api-Key: $DT_API_KEY" \
+  -F "autoCreate=true" \
+  -F "projectName=boardfarm-image-minimal-prod-qemuarm64" \
+  -F "projectVersion=<image version>" \
+  -F "bom=@build/boardfarm/images/qemuarm64/boardfarm-image-minimal-prod-qemuarm64.rootfs.cyclonedx.bom.json"
+```
+
+**5. Stop it.** This keeps your data:
+
+```bash
+cd ~/dependency-track
+docker compose down
+```
+
+To also delete all projects, findings and users, add `-v` to the last command.
+
+**6. Update it.** The download replaces your existing Compose file, including any changes you made to it:
+
+```bash
+cd ~/dependency-track
+curl -LO https://dependencytrack.org/docker-compose.yml
+docker compose up -d
+```
+
+> **Local use only.** The database password in the Compose file is the public default `dtrack`, and both ports are only reachable from your own machine. Change the password and follow the [production guide](https://dependencytrack.github.io/docs/next/guides/administration/deploying-to-production/) before you give other people access.
