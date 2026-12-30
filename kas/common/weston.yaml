@@ -1,0 +1,12 @@
+# Overlay that builds the Weston image for a board using the boardfarm distro:
+#   ./run-kas.sh -- build kas/boards/qemuarm64.yaml:kas/common/weston.yaml
+header:
+  version: 14
+
+target:
+  - "boardfarm-image-weston"
+
+local_conf_header:
+  weston: |
+    # Enables the pam distro feature (see boardfarm.conf)
+    BOARDFARM_WESTON = "1"
