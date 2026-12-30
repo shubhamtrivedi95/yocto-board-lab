@@ -23,8 +23,8 @@ repos:
       meta-yocto-bsp:
   oe-core:
     url: "https://git.openembedded.org/openembedded-core"
-    tag: "yocto-6.0.4"
-    commit: "eb8a3f9f67480dbdb691cf83e3c8b7c061414970"
+    tag: "yocto-6.0.5"
+    commit: "2adf5f6f06c4c904775ffef43e49608eb5599b09"
     path: "layers/openembedded-core"
     layers:
       meta:
@@ -36,7 +36,7 @@ repos:
   meta-openembedded:
     url: "https://git.openembedded.org/meta-openembedded"
     branch: "wrynose"
-    commit: "a43f0d532c399458cae44ce66f3799a220fbb497"
+    commit: "bb4179b4cd0fb7ad7774db3c3cf3e1faac2ce915"
     path: "layers/meta-openembedded"
     layers:
       meta-oe:
@@ -50,13 +50,17 @@ repos:
       .:
       meta-hardening:
       meta-integrity:
-
+  meta-cyclonedx:
+    url: "https://github.com/iris-GmbH/meta-cyclonedx.git"
+    branch: "wrynose"
+    commit: "1dfa6257d40723751b5205f4d59e2c85e8c9c4ad"
+    path: "layers/meta-cyclonedx"
   meta-boardfarm:
     path: "layers/meta-boardfarm"
 machine: "qemuarm64"
 distro: boardfarm
 target:
-  - boardfarm-image
+  - boardfarm-image-cmdline
 
 local_conf_header:
   image-types: |
